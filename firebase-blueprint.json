@@ -1,0 +1,302 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Champion ladder profile and lifetime training statistics for an authenticated player.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Player display name."
+        },
+        "rankName": {
+          "type": "string",
+          "description": "Current Champion Ladder rank."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Computed ladder rating score."
+        },
+        "avgAccuracy": {
+          "type": "number",
+          "description": "Lifetime average move accuracy percentage."
+        },
+        "bestOnlyMoveStreak": {
+          "type": "integer",
+          "description": "Longest consecutive streak in Only-Move Gauntlet."
+        },
+        "dailyStreak": {
+          "type": "integer",
+          "description": "Current Daily Impossible streak."
+        },
+        "longestDailyStreak": {
+          "type": "integer",
+          "description": "Best Daily Impossible streak."
+        },
+        "peekCount": {
+          "type": "integer",
+          "description": "Total number of blindfold peek penalties."
+        },
+        "blunderCount": {
+          "type": "integer",
+          "description": "Total blunders recorded in ranked games."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed ranked games and trials."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "rankName",
+        "totalScore",
+        "avgAccuracy",
+        "bestOnlyMoveStreak",
+        "dailyStreak",
+        "longestDailyStreak",
+        "peekCount",
+        "blunderCount",
+        "gamesPlayed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrialAttempt": {
+      "title": "TrialAttempt",
+      "description": "Completed attempt record for one of the Seven Trials.",
+      "type": "object",
+      "properties": {
+        "trialNumber": {
+          "type": "integer",
+          "description": "Trial index 1 through 7."
+        },
+        "trialTitle": {
+          "type": "string",
+          "description": "Name of the trial."
+        },
+        "positionId": {
+          "type": "string",
+          "description": "Identifier of the starting position or puzzle."
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether the trial pass criteria were met."
+        },
+        "distinction": {
+          "type": "boolean",
+          "description": "Whether distinction criteria were met."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Game accuracy percentage."
+        },
+        "blunders": {
+          "type": "integer",
+          "description": "Number of blunders."
+        },
+        "mistakes": {
+          "type": "integer",
+          "description": "Number of mistakes."
+        },
+        "movesCount": {
+          "type": "integer",
+          "description": "Number of half-moves or moves played."
+        },
+        "peeked": {
+          "type": "boolean",
+          "description": "Whether board reveal was used in Blindfold."
+        },
+        "tabLeft": {
+          "type": "boolean",
+          "description": "Whether app backgrounding/tab switch occurred during ranked attempt."
+        },
+        "practiceMode": {
+          "type": "boolean",
+          "description": "Whether practice mode was enabled."
+        },
+        "pgn": {
+          "type": "string",
+          "description": "Full PGN transcript of the attempt."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when recorded (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "trialNumber",
+        "trialTitle",
+        "positionId",
+        "passed",
+        "distinction",
+        "accuracy",
+        "blunders",
+        "mistakes",
+        "movesCount",
+        "peeked",
+        "tabLeft",
+        "practiceMode",
+        "pgn",
+        "createdAt"
+      ]
+    },
+    "SavedGameRecord": {
+      "title": "SavedGameRecord",
+      "description": "Saved or imported chess game in the user's library.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Custom or generated title for the game."
+        },
+        "whiteName": {
+          "type": "string",
+          "description": "White player name."
+        },
+        "blackName": {
+          "type": "string",
+          "description": "Black player name."
+        },
+        "result": {
+          "type": "string",
+          "description": "Game result string (1-0, 0-1, 1/2-1/2, *)."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Termination reason."
+        },
+        "initialFen": {
+          "type": "string",
+          "description": "Starting FEN string."
+        },
+        "pgn": {
+          "type": "string",
+          "description": "PGN content."
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the game (Open Play, Trial, PGN Import, Lichess, Chess.com)."
+        },
+        "chess960": {
+          "type": "boolean",
+          "description": "Whether the game uses Chess960 castling rules."
+        },
+        "accuracyWhite": {
+          "type": "number",
+          "description": "White review accuracy percentage."
+        },
+        "accuracyBlack": {
+          "type": "number",
+          "description": "Black review accuracy percentage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "title",
+        "whiteName",
+        "blackName",
+        "result",
+        "reason",
+        "initialFen",
+        "pgn",
+        "source",
+        "chess960",
+        "accuracyWhite",
+        "accuracyBlack",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyResultRecord": {
+      "title": "DailyResultRecord",
+      "description": "One-attempt-per-day result for Trial 7 Daily Impossible.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "ISO local date key YYYY-MM-DD."
+        },
+        "puzzleId": {
+          "type": "string",
+          "description": "Daily puzzle identifier."
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "Whether the daily puzzle was solved."
+        },
+        "tabLeft": {
+          "type": "boolean",
+          "description": "Whether backgrounding occurred during the attempt."
+        },
+        "movesPlayed": {
+          "type": "integer",
+          "description": "Moves played in the attempt."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when recorded."
+        }
+      },
+      "required": [
+        "dateKey",
+        "puzzleId",
+        "passed",
+        "tabLeft",
+        "movesPlayed",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Champion profile document owned by userId."
+    },
+    "/users/{userId}/trialAttempts/{attemptId}": {
+      "schema": {
+        "$ref": "#/entities/TrialAttempt"
+      },
+      "description": "History of trial attempts owned by userId."
+    },
+    "/users/{userId}/savedGames/{gameId}": {
+      "schema": {
+        "$ref": "#/entities/SavedGameRecord"
+      },
+      "description": "Saved and imported games owned by userId."
+    },
+    "/users/{userId}/dailyResults/{dateKey}": {
+      "schema": {
+        "$ref": "#/entities/DailyResultRecord"
+      },
+      "description": "Daily Impossible results keyed by YYYY-MM-DD."
+    }
+  }
+}

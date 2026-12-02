@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.rankName is string && data.rankName.size() >= 1 && data.rankName.size() <= 40 &&
+             data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 100000 &&
+             data.avgAccuracy is number && data.avgAccuracy >= 0 && data.avgAccuracy <= 100 &&
+             data.bestOnlyMoveStreak is int && data.bestOnlyMoveStreak >= 0 && data.bestOnlyMoveStreak <= 10000 &&
+             data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000 &&
+             data.longestDailyStreak is int && data.longestDailyStreak >= 0 && data.longestDailyStreak <= 10000 &&
+             data.peekCount is int && data.peekCount >= 0 && data.peekCount <= 100000 &&
+             data.blunderCount is int && data.blunderCount >= 0 && data.blunderCount <= 100000 &&
+             data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 100000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTrialAttempt(data) {
+      return data.trialNumber is int && data.trialNumber >= 1 && data.trialNumber <= 7 &&
+             data.trialTitle is string && data.trialTitle.size() >= 1 && data.trialTitle.size() <= 80 &&
+             data.positionId is string && data.positionId.size() >= 1 && data.positionId.size() <= 80 &&
+             data.passed is bool &&
+             data.distinction is bool &&
+             data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100 &&
+             data.blunders is int && data.blunders >= 0 && data.blunders <= 500 &&
+             data.mistakes is int && data.mistakes >= 0 && data.mistakes <= 500 &&
+             data.movesCount is int && data.movesCount >= 0 && data.movesCount <= 1000 &&
+             data.peeked is bool &&
+             data.tabLeft is bool &&
+             data.practiceMode is bool &&
+             data.pgn is string && data.pgn.size() <= 16000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSavedGame(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.whiteName is string && data.whiteName.size() >= 1 && data.whiteName.size() <= 60 &&
+             data.blackName is string && data.blackName.size() >= 1 && data.blackName.size() <= 60 &&
+             data.result is string && data.result.size() >= 1 && data.result.size() <= 10 &&
+             data.reason is string && data.reason.size() <= 80 &&
+             data.initialFen is string && data.initialFen.size() <= 120 &&
+             data.pgn is string && data.pgn.size() <= 24000 &&
+             data.source is string && data.source.size() >= 1 && data.source.size() <= 40 &&
+             data.chess960 is bool &&
+             data.accuracyWhite is number && data.accuracyWhite >= 0 && data.accuracyWhite <= 100 &&
+             data.accuracyBlack is number && data.accuracyBlack >= 0 && data.accuracyBlack <= 100 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyResult(data) {
+      return data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16 &&
+             data.puzzleId is string && data.puzzleId.size() >= 1 && data.puzzleId.size() <= 80 &&
+             data.passed is bool &&
+             data.tabLeft is bool &&
+             data.movesPlayed is int && data.movesPlayed >= 0 && data.movesPlayed <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'rankName', 'totalScore', 'avgAccuracy',
+                         'bestOnlyMoveStreak', 'dailyStreak', 'longestDailyStreak',
+                         'peekCount', 'blunderCount', 'gamesPlayed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'rankName', 'totalScore', 'avgAccuracy',
+                         'bestOnlyMoveStreak', 'dailyStreak', 'longestDailyStreak',
+                         'peekCount', 'blunderCount', 'gamesPlayed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'rankName', 'totalScore', 'avgAccuracy',
+                         'bestOnlyMoveStreak', 'dailyStreak', 'longestDailyStreak',
+                         'peekCount', 'blunderCount', 'gamesPlayed', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /trialAttempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll([
+                           'trialNumber', 'trialTitle', 'positionId', 'passed', 'distinction',
+                           'accuracy', 'blunders', 'mistakes', 'movesCount', 'peeked',
+                           'tabLeft', 'practiceMode', 'pgn', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'trialNumber', 'trialTitle', 'positionId', 'passed', 'distinction',
+                           'accuracy', 'blunders', 'mistakes', 'movesCount', 'peeked',
+                           'tabLeft', 'practiceMode', 'pgn', 'createdAt'
+                         ]) &&
+                         isValidTrialAttempt(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(attemptId);
+      }
+
+      match /savedGames/{gameId} {
+        allow get: if isOwner(userId) && isValidId(gameId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(gameId) &&
+                         incoming().keys().hasAll([
+                           'title', 'whiteName', 'blackName', 'result', 'reason',
+                           'initialFen', 'pgn', 'source', 'chess960',
+                           'accuracyWhite', 'accuracyBlack', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'title', 'whiteName', 'blackName', 'result', 'reason',
+                           'initialFen', 'pgn', 'source', 'chess960',
+                           'accuracyWhite', 'accuracyBlack', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedGame(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(gameId) &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSavedGame(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'accuracyWhite', 'accuracyBlack', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(gameId);
+      }
+
+      match /dailyResults/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().dateKey == dateKey &&
+                         incoming().keys().hasAll([
+                           'dateKey', 'puzzleId', 'passed', 'tabLeft', 'movesPlayed', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'dateKey', 'puzzleId', 'passed', 'tabLeft', 'movesPlayed', 'createdAt'
+                         ]) &&
+                         isValidDailyResult(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+    }
+  }
+}

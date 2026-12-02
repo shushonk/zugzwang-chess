@@ -1,6 +1,6 @@
 {
-  "name": "Chess Arena",
-  "description": "A complete chess suite with AI engine play, analysis board, full game review, tactical puzzles, game library, and online multiplayer.",
+  "name": "Zugzwang",
+  "description": "Zugzwang: The Champions' Trial — punishing, no-assistance chess training with seven trials, engine analysis, Chess960, and champion ladder.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
